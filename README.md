@@ -25,21 +25,32 @@ Welcome to my SQL development and analysis portfolio. This repository documents 
 * **Highlight:** `02-usp_GetCustomerOrderHistory.sql` - Parameterized procedures for dynamic business reporting.
 
 ### 05 - Performance & Optimization
-* **Key Skills:** Execution Plan analysis, SARGability, and Indexing strategies.
-* **Highlight:** `01-Query-Refactoring-Optimization.sql` - Improving query efficiency through index-friendly refactoring.
+* **Key Skills:** Execution Plan analysis, SARGability, Indexing strategies, and Batch processing.
+* **Highlight:** `02-Index-Impact-Analysis.sql` - The same query measured without an index (800 logical reads), with a simple index (38) and with a covering index (2).
+* **Measurements:** Raw `STATISTICS IO` output and execution plans are saved in `05-Performance-and-Optimization/measurements`.
 
 ### 06 - Data Integrity & Transactions
-* **Key Skills:** Transaction Management (`BEGIN`, `COMMIT`, `ROLLBACK`), Error Handling (`TRY...CATCH`), and Data Constraints.
+* **Key Skills:** Transaction Management (`BEGIN`, `COMMIT`, `ROLLBACK`), Error Handling (`TRY...CATCH`), Triggers, and Data Constraints.
 * **Highlight:** `01-Safe-Price-Update-Transaction.sql` - Ensuring data consistency during batch updates.
 
 ---
 
 ## Environment & Tools
-* **Database:** Microsoft SQL Server (MSSQL).
+* **Database:** Microsoft SQL Server 2022 (Docker).
 * **Dataset:** AdventureWorks2022.
-* **Tools:** SQL Server Management Studio (SSMS), Git.
+* **Tools:** SQL Server Management Studio (SSMS), `sqlcmd`, Git.
+* **Data safety:** Original AdventureWorks tables are only read. Scripts that change data work on copies or on their own tables (`Demo...` and `Lab...`). Module 04 leaves its objects in the database, and modules 05 and 06 clean up after themselves.
 
 ---
 
 ## Lab Exercises
-Each module contains a `/lab` directory with 30-60 practice scripts, demonstrating hands-on experience with over **220+ SQL challenges** solved during this project.
+Each module contains a `/lab` directory with 20 to 120 practice tasks, **330 SQL challenges** in total:
+
+| Module | Tasks |
+|---|---|
+| 01 - Foundations | 180 (two files: 60 + 120) |
+| 02 - Advanced Filtering & Subqueries | 40 |
+| 03 - CTEs & Complex Logic | 40 |
+| 04 - Database Objects & Automation | 30 |
+| 05 - Performance & Optimization | 20 |
+| 06 - Data Integrity & Transactions | 20 |

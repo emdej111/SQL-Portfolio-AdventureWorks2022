@@ -183,21 +183,49 @@ SET XACT_ABORT OFF; -- back to the default setting
 GO
 
 -- 10. Simulate a "Deadlock" scenario between two query windows (Theoretical or lab task).
-/* THEORETICAL SOLUTION (a deadlock needs two query windows that run at the same time):
+/* HOW TO RUN IT: 
+      The code is commented out on purpose. A deadlock needs two sessions, and in one session 
+      this code would not cause a deadlock.
+      1. Run the PREPARATION from the beginning of this script (it creates dbo.DemoProduct).
+      2. Open two query windows, copy SESSION 1 into the first and SESSION 2 into the second.
+      3. Run the steps alternately, in the order STEP 1, 2, 3, 4, 5.
+      4. At the end run the clean up from the end of this script (it drops the Demo tables).
 
-     Window 1                                      Window 2
-     --------------------------------------------  --------------------------------------------
-  1. BEGIN TRANSACTION;                            
-     UPDATE product 707;  (locks 707)              
-  2.                                               BEGIN TRANSACTION;
-                                                   UPDATE product 708;  (locks 708)
-  3. UPDATE product 708;  (waits for window 2)     
-  4.                                               UPDATE product 707;  (waits for window 1)
+-- ===== SESSION 1 (first window) =====
 
-   WHAT HAPPENS: 
-      Each window waits for the other one, so neither can continue. SQL Server notices 
-      this, chooses one transaction as the "deadlock victim", cancels it and returns 
-      error 1205. The other transaction continues normally.
+-- STEP 1: lock product 707
+BEGIN TRANSACTION;
+UPDATE dbo.DemoProduct SET ListPrice = 1 WHERE ProductID = 707;
+
+-- STEP 3: ask for product 708 (this window now waits for SESSION 2)
+UPDATE dbo.DemoProduct SET ListPrice = 1 WHERE ProductID = 708;
+
+-- STEP 5: cancel the transaction, if it is still open
+IF @@TRANCOUNT > 0 
+    ROLLBACK TRANSACTION;
+
+-- ===== SESSION 2 (second window) =====
+
+-- STEP 2: lock product 708
+BEGIN TRANSACTION;
+UPDATE dbo.DemoProduct SET ListPrice = 2 WHERE ProductID = 708;
+
+-- STEP 4: ask for product 707 (this closes the circle, and the deadlock happens)
+UPDATE dbo.DemoProduct SET ListPrice = 2 WHERE ProductID = 707;
+
+-- STEP 5: cancel the transaction, if it is still open
+IF @@TRANCOUNT > 0 
+    ROLLBACK TRANSACTION;
+*/
+
+/* RESULT: After a few seconds one of the two windows gets this error:
+      Msg 1205: Transaction (Process ID ...) was deadlocked on lock resources with another process 
+      and has been chosen as the deadlock victim. Rerun the transaction.
+
+   WHY IT HAPPENS: 
+      The two transactions take the same locks in the opposite order. SESSION 1 holds 707 and wants 708, 
+      SESSION 2 holds 708 and wants 707. Neither can continue, so SQL Server cancels one of them 
+      (the "deadlock victim") and the other one continues normally.
 
    HOW TO AVOID IT: 
       1. Always update the rows and tables in the same order in every script.
