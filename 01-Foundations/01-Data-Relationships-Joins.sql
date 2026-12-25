@@ -1,6 +1,6 @@
 /*
 ===============================================================================
-FILE NAME:   01-Regional-Sales-Performance.sql
+FILE NAME:   01-Data-Relationships-Joins.sql
 PROJECT:     AdventureWorks Sales Analysis
 AUTHOR:      emdej111 - Monika Jurak
 DATE:        07-01-2026

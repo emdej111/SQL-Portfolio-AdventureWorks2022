@@ -1,6 +1,6 @@
 /*
 ===============================================================================
-FILE NAME:    07-Master-Logistics-Audit.sql
+FILE NAME:    07-master-challenge.sql
 PROJECT:      AdventureWorks Foundations Capstone
 AUTHOR:       emdej111 - Monika Jurak
 DATE:         20-01-2026

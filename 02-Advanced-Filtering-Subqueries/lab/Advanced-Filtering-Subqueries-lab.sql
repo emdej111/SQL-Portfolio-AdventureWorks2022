@@ -210,9 +210,12 @@ FROM Sales.Customer AS c;
 SELECT * FROM HumanResources.Department;
 SELECT * FROM HumanResources.EmployeeDepartmentHistory;
 
-SELECT DepartmentID, Name 
-FROM HumanResources.Department
-WHERE SUM(DepartmentID) > (SELECT DepartmentID FROM HumanResources.EmployeeDepartmentHistory);
+-- First attempt (does NOT work):
+-- SELECT DepartmentID, Name 
+-- FROM HumanResources.Department
+-- WHERE SUM(DepartmentID) > (SELECT DepartmentID FROM HumanResources.EmployeeDepartmentHistory);
+-- Why: WHERE filters single rows before grouping, so an aggregate like SUM() is not allowed there (Msg 147).
+-- It also sums the IDs instead of counting employees. The working version uses GROUP BY + HAVING COUNT(*).
 
 SELECT DepartmentID, Name FROM HumanResources.Department
 WHERE DepartmentID IN ( SELECT DepartmentID FROM HumanResources.EmployeeDepartmentHistory
@@ -237,17 +240,23 @@ WHERE DepartmentID IN ( SELECT DepartmentID FROM HumanResources.EmployeeDepartme
 SELECT * FROM HumanResources.EmployeePayHistory;
 SELECT * FROM HumanResources.EmployeeDepartmentHistory;
 
-SELECT BusinessEntityID, Rate
+SELECT MainTable.BusinessEntityID, Rate
 FROM HumanResources.EmployeePayHistory AS MainTable
-WHERE Rate > (SELECT AVG(Rate) FROM HumanResources.EmployeePayHistory AS Subquery
+JOIN HumanResources.EmployeeDepartmentHistory AS MainDept 
+    ON MainTable.BusinessEntityID = MainDept.BusinessEntityID
+WHERE MainDept.EndDate IS NULL
+AND Rate > (SELECT AVG(Rate) FROM HumanResources.EmployeePayHistory AS Subquery
               WHERE Subquery.BusinessEntityID IN (SELECT BusinessEntityID FROM HumanResources.EmployeeDepartmentHistory 
-                                                  WHERE DepartmentID = 1));
+                                                  WHERE DepartmentID = MainDept.DepartmentID
+                                                  AND EndDate IS NULL));
 /* LOGIC SUMMARY:
    1. The outer query picks one person at a time.
    2. The inner query calculates the average 
       ONLY for that person's specific department.
-   3. The 'WHERE outer.ID = inner.ID' is the link 
+   3. The 'DepartmentID = MainDept.DepartmentID' is the link 
       that makes the calculation dynamic for every row.
+   4. Known limitation: EmployeePayHistory also keeps old rates, 
+      so they are included in both the list and the average.
 */
 
 -- 16. Find the name of the territory with the lowest total sales.

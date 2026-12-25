@@ -13,7 +13,9 @@ DESCRIPTION: Comparing individual pay rates against departmental averages.
                - Create a subquery in the SELECT list (correlated subquery) 
                  that calculates the average rate for the department the 
                  current employee belongs to.
-               - Filter for only current employees (EndDate IS NULL).
+               - Filter for only current department assignments (EndDate IS NULL).
+               - Known limitation: EmployeePayHistory also keeps old rates, 
+                 so they are included in both the list and the average.
 ===============================================================================
 */
 
