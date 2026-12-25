@@ -229,6 +229,7 @@ ORDER BY SalesYTD DESC;
 
 -- 13. Write a CTE that simplifies the join of 4 tables (Sales, Person, Address, Territory).
 SELECT * FROM Sales.SalesOrderHeader;
+SELECT * FROM Sales.Customer;
 SELECT * FROM Person.Person;
 SELECT * FROM Person.Address;
 SELECT * FROM Sales.SalesTerritory;
@@ -240,7 +241,8 @@ WITH DetailedOrders AS (
                                st.Name AS TerritoryName,
                                soh.TotalDue
                         FROM Sales.SalesOrderHeader soh
-                            JOIN Person.Person p ON soh.CustomerID = p.BusinessEntityID
+                            JOIN Sales.Customer c ON soh.CustomerID = c.CustomerID
+                            JOIN Person.Person p ON c.PersonID = p.BusinessEntityID
                             JOIN Person.Address a ON soh.BillToAddressID = a.AddressID
                             JOIN Sales.SalesTerritory st ON soh.TerritoryID = st.TerritoryID
                         )
@@ -252,6 +254,9 @@ SELECT SalesOrderID,
 FROM DetailedOrders
 WHERE TotalDue > 5000
 ORDER BY TotalDue DESC;
+/* Sales.Customer is added as a fifth table, because an order has only a CustomerID and the 
+   name is in Person.Person. The link between them is Customer.PersonID. CustomerID and 
+   BusinessEntityID are different numbers, so joining them directly returns wrong names. */
 
 -- 14. Create a CTE to find the last order date for each customer, then find customers who haven't ordered in 2 years.
 SELECT * FROM Sales.SalesOrderHeader;

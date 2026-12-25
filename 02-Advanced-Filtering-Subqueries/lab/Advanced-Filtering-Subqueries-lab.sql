@@ -245,15 +245,15 @@ FROM HumanResources.EmployeePayHistory AS MainTable
 JOIN HumanResources.EmployeeDepartmentHistory AS MainDept 
     ON MainTable.BusinessEntityID = MainDept.BusinessEntityID
 WHERE MainDept.EndDate IS NULL
-AND Rate > (SELECT AVG(Rate) FROM HumanResources.EmployeePayHistory AS Subquery
-              WHERE Subquery.BusinessEntityID IN (SELECT BusinessEntityID FROM HumanResources.EmployeeDepartmentHistory 
-                                                  WHERE DepartmentID = MainDept.DepartmentID
-                                                  AND EndDate IS NULL));
+AND MainTable.Rate > (SELECT AVG(Subquery.Rate) FROM HumanResources.EmployeePayHistory AS Subquery
+              WHERE Subquery.BusinessEntityID IN (SELECT InnerDept.BusinessEntityID FROM HumanResources.EmployeeDepartmentHistory AS InnerDept 
+                                                  WHERE InnerDept.DepartmentID = MainDept.DepartmentID
+                                                  AND InnerDept.EndDate IS NULL));
 /* LOGIC SUMMARY:
    1. The outer query picks one person at a time.
    2. The inner query calculates the average 
       ONLY for that person's specific department.
-   3. The 'DepartmentID = MainDept.DepartmentID' is the link 
+   3. The 'InnerDept.DepartmentID = MainDept.DepartmentID' is the link 
       that makes the calculation dynamic for every row.
    4. Known limitation: EmployeePayHistory also keeps old rates, 
       so they are included in both the list and the average.
@@ -350,19 +350,24 @@ ORDER BY ST.Name, TotalSold DESC;
 -- 19. Show each SalesOrderID and the name of the person who placed it (Subquery on Person).
 SELECT * FROM Sales.SalesOrderHeader;
 SELECT * FROM Person.Person;
+SELECT * FROM Sales.Customer;
 
 SELECT SalesOrderID, 
        OrderDate,
-      (SELECT FirstName + ' ' + LastName FROM Person.Person WHERE BusinessEntityID = SOH.CustomerID) AS CustomerName
+      (SELECT P.FirstName + ' ' + P.LastName 
+       FROM Sales.Customer AS C
+       JOIN Person.Person AS P ON C.PersonID = P.BusinessEntityID
+       WHERE C.CustomerID = SOH.CustomerID) AS CustomerName
 FROM Sales.SalesOrderHeader AS SOH;
 
 /* LOGIC EXPLANATION:
    1. The subquery acts like a "VLOOKUP" in Excel. For every SalesOrderID, 
-      it executes a search in the Person table.
+      it executes a search in the Customer and Person tables.
       
-   2. The 'WHERE BusinessEntityID = SOH.CustomerID' is the bridge. It tells 
-      SQL: "Find the person whose ID matches the CustomerID of THIS 
-      specific order."
+   2. The 'WHERE C.CustomerID = SOH.CustomerID' is the bridge. It tells 
+      SQL: "Find the customer of THIS specific order." The person is then 
+      found through C.PersonID, because CustomerID and BusinessEntityID 
+      are two different numbers and must not be compared directly.
       
    3. Because the subquery is in the SELECT clause, it must return exactly 
       one value (the concatenated Name) to fit into the result grid.
@@ -427,9 +432,18 @@ UNION
 SELECT JobTitle FROM HumanResources.Employee;
 
 -- 28. Find cities where both a Customer and a Vendor are located (INTERSECT on Address/City).
-SELECT City FROM Person.Address WHERE AddressID IN (SELECT AddressID FROM Person.BusinessEntityAddress WHERE BusinessEntityID IN (SELECT BusinessEntityID FROM Sales.Customer))
+SELECT A.City FROM Person.Address AS A 
+WHERE A.AddressID IN (SELECT BEA.AddressID FROM Person.BusinessEntityAddress AS BEA 
+                      WHERE BEA.BusinessEntityID IN (SELECT C.PersonID FROM Sales.Customer AS C -- customers who are people
+                                                     UNION
+                                                     SELECT C.StoreID FROM Sales.Customer AS C)) -- customers that are stores
 INTERSECT
-SELECT City FROM Person.Address WHERE AddressID IN (SELECT AddressID FROM Person.BusinessEntityAddress WHERE BusinessEntityID IN (SELECT BusinessEntityID FROM Purchasing.Vendor));
+SELECT A.City FROM Person.Address AS A 
+WHERE A.AddressID IN (SELECT BEA.AddressID FROM Person.BusinessEntityAddress AS BEA 
+                      WHERE BEA.BusinessEntityID IN (SELECT V.BusinessEntityID FROM Purchasing.Vendor AS V));
+/* Sales.Customer has no BusinessEntityID column. Without an alias, SQL Server silently takes 
+   the column from the outer query, so the filter is always true and no error is shown. 
+   That is why every column in a subquery should have a table alias. */
 
 -- 29. List all products that are NOT 'Red' and also NOT 'Black' (Using EXCEPT).
 SELECT Name FROM Production.Product
