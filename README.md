@@ -54,3 +54,10 @@ Each module contains a `/lab` directory with 20 to 120 practice tasks, **330 SQL
 | 04 - Database Objects & Automation | 30 |
 | 05 - Performance & Optimization | 20 |
 | 06 - Data Integrity & Transactions | 20 |
+
+## My other repositories
+
+- [SQL-Portfolio-AdventureWorks2022](https://github.com/emdej111/SQL-Portfolio-AdventureWorks2022) - working with someone else's database **(this one)**
+- [Database-Design-Mastery](https://github.com/emdej111/Database-Design-Mastery) - designing my own
+- [SmartInventory-Operations](https://github.com/emdej111/SmartInventory-Operations) - keeping it running in production
+- [Oracle-to-SQLServer-Migration](https://github.com/emdej111/Oracle-to-SQLServer-Migration) - migrating between two databases
